@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UB Accounting / Finance Quiz">
+<title>University of Buckingham — Accounting / Finance Quiz</title>
+<style>
+  :root {
+    --ub-charcoal: #2A2F30;
+    --ub-gold: #C9A227;
+    --ub-gold-light: #E8D48B;
+    --ub-cream: #FAF8F3;
+    --ub-cream-dark: #F0EBE0;
+    --ub-white: #FFFFFF;
+    --ub-gray: #6E6E6E;
+    --ub-light-gray: #E5E0D8;
+  }
+  * { box-sizing: border; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--ub-cream);
+    color: var(--ub-charcoal);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    width: 100%;
+    max-width: 700px;
+    background: var(--ub-white);
+    border-radius: 24px;
+    border: 1px solid var(--ub-light-gray);
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(42,47,48,0.12);
+  }
+  .logo-wrap {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .logo-wrap img {
+    max-width: 320px;
+    width: 100%;
+    height: auto;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    color: var(--ub-charcoal);
+    font-weight: 700;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--ub-gray);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid var(--ub-light-gray);
+    background: var(--ub-cream);
+    color: var(--ub-charcoal);
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]::placeholder { color: var(--ub-gray); }
+  input[type="text"]:focus { border-color: var(--ub-gold); }
+
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .btn-primary {
+    background: var(--ub-gold);
+    color: var(--ub-charcoal);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,162,39,0.35); }
+  .btn-secondary {
+    background: var(--ub-charcoal);
+    color: var(--ub-white);
+  }
+  .btn-secondary:hover { background: #3d4445; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--ub-light-gray);
+    border-radius: 4px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ub-gold);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+  .question-counter {
+    text-align: right;
+    color: var(--ub-gray);
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: var(--ub-charcoal);
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid var(--ub-light-gray);
+    background: var(--ub-cream);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ub-charcoal);
+  }
+  .option:hover { background: var(--ub-cream-dark); border-color: var(--ub-gold); }
+  .option.selected { border-color: var(--ub-gold); background: rgba(201,162,39,0.08); }
+  .option.correct { border-color: #2E7D32; background: rgba(46,125,50,0.08); }
+  .option.wrong { border-color: #C62828; background: rgba(198,40,40,0.08); }
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--ub-light-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--ub-charcoal);
+  }
+  .option.correct .option-letter { background: #2E7D32; color: #fff; }
+  .option.wrong .option-letter { background: #C62828; color: #fff; }
+
+  .explanation {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--ub-cream);
+    border-left: 4px solid var(--ub-gold);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ub-charcoal);
+    display: none;
+  }
+  .explanation.show { display: block; animation: fadeIn 0.3s ease; }
+
+  .result-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ub-gold) calc(var(--score) * 10%), var(--ub-light-gray) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .result-circle::before {
+    content: '';
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--ub-white);
+  }
+  .result-score {
+    position: relative;
+    font-size: 2.2rem;
+    font-weight: 700;
+    z-index: 1;
+    color: var(--ub-charcoal);
+  }
+  .result-message {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-bottom: 24px;
+    color: var(--ub-charcoal);
+  }
+
+  .leaderboard {
+    margin-top: 20px;
+  }
+  .leaderboard h2 {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+    text-align: center;
+    color: var(--ub-charcoal);
+  }
+  .lb-date {
+    text-align: center;
+    color: var(--ub-gray);
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: var(--ub-cream);
+    transition: background 0.2s;
+    border: 1px solid var(--ub-light-gray);
+  }
+  .lb-row:hover { background: var(--ub-cream-dark); }
+  .lb-rank {
+    width: 32px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--ub-charcoal);
+  }
+  .lb-rank.gold { color: var(--ub-gold); }
+  .lb-rank.silver { color: #8E8E8E; }
+  .lb-rank.bronze { color: #B87333; }
+  .lb-name { flex: 1; font-size: 1rem; color: var(--ub-charcoal); }
+  .lb-score {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--ub-gold);
+  }
+  .lb-time {
+    font-size: 0.75rem;
+    color: var(--ub-gray);
+    margin-left: 8px;
+  }
+  .no-scores {
+    text-align: center;
+    color: var(--ub-gray);
+    padding: 20px;
+    font-style: italic;
+  }
+
+  .warning {
+    background: var(--ub-cream);
+    border-left: 4px solid var(--ub-gold);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    color: var(--ub-charcoal);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--ub-light-gray);
+    margin: 20px 0;
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 20px; border-radius: 16px; }
+    h1 { font-size: 1.3rem; }
+    .question-text { font-size: 1rem; }
+    .logo-wrap img { max-width: 240px; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LOGIN SCREEN -->
+  <div id="screen-login" class="screen active">
+    <div class="logo-wrap">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/The_University_of_BUckingham_Charcoal_Logo.png/1280px-The_University_of_BUckingham_Charcoal_Logo.png" alt="University of Buckingham">
+    </div>
+    <h1>Accounting / Finance Quiz</h1>
+    <p class="subtitle">BSc Accounting & Finance — University of Buckingham</p>
+    <div class="warning">One attempt per person. Enter your name to begin.</div>
+    <input type="text" id="playerName" placeholder="Your name" maxlength="20" autocomplete="off">
+    <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+    <button class="btn btn-secondary" onclick="showLeaderboard()">View Leaderboard</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="screen">
+    <div class="question-counter" id="qCounter">Question 1 of 10</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width:10%"></div></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsBox"></div>
+    <div class="explanation" id="explanationBox"></div>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="margin-top:20px; display:none;">Next Question</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result" class="screen">
+    <div class="logo-wrap">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/The_University_of_BUckingham_Charcoal_Logo.png/1280px-The_University_of_BUckingham_Charcoal_Logo.png" alt="University of Buckingham" style="max-width:200px;">
+    </div>
+    <h1>Quiz Complete!</h1>
+    <div class="result-circle" id="resultCircle" style="--score:0;">
+      <div class="result-score" id="resultScore">0/10</div>
+    </div>
+    <div class="result-message" id="resultMessage"></div>
+    <button class="btn btn-primary" onclick="showLeaderboard()">View Leaderboard</button>
+    <button class="btn btn-secondary" onclick="goHome()">Back to Home</button>
+  </div>
+
+  <!-- LEADERBOARD SCREEN -->
+  <div id="screen-leaderboard" class="screen">
+    <div class="logo-wrap">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/The_University_of_BUckingham_Charcoal_Logo.png/1280px-The_University_of_BUckingham_Charcoal_Logo.png" alt="University of Buckingham" style="max-width:200px;">
+    </div>
+    <h1>Leaderboard</h1>
+    <p class="lb-date" id="lbDate"></p>
+    <div class="leaderboard" id="leaderboardBox"></div>
+    <button class="btn btn-secondary" onclick="goHome()" style="margin-top:20px;">Back to Home</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTION_BANK = [
+  {q:"What is the accounting equation?",opts:["Assets = Liabilities + Equity","Assets = Liabilities − Equity","Assets + Liabilities = Equity","Equity = Assets + Liabilities"],ans:0,exp:"The balance sheet is built on this identity."},
+  {q:"Which statement shows position at a point in time?",opts:["Income Statement","Balance Sheet","Cash Flow Statement","Statement of Changes in Equity"],ans:1,exp:"The balance sheet is a snapshot; the others cover a period."},
+  {q:"What does ROI stand for?",opts:["Return on Investment","Return on Income","Revenue on Investment","Ratio of Investment"],ans:0,exp:"Measures efficiency of an investment relative to its cost."},
+  {q:"Which is NOT a current asset?",opts:["Inventory","Accounts Receivable","Prepaid Expenses","Land"],ans:3,exp:"Land is a non-current (fixed) asset."},
+  {q:"What is depreciation?",opts:["Increase in asset value","Allocation of cost over useful life","Sale of fixed assets","Purchase of new equipment"],ans:1,exp:"Systematic allocation, not valuation."},
+  {q:"The time value of money implies:",opts:["Money today is worth less than future money","Money today is worth more than future money","Money has constant value over time","Future money is risk-free"],ans:1,exp:"Because of opportunity cost, inflation, and risk."},
+  {q:"NPV formula concept:",opts:["Future cash flows minus initial investment","PV of inflows minus PV of outflows","Total revenue minus total costs","Profit divided by investment"],ans:1,exp:"Discounts all future cash flows to today."},
+  {q:"Which ratio measures short-term liquidity?",opts:["Debt-to-equity","Current ratio","Return on equity","Gross profit margin"],ans:1,exp:"Current assets ÷ current liabilities."},
+  {q:"What is WACC?",opts:["Weighted Average Cost of Capital","Weighted Average Current Capital","Working Average Cost of Capital","World Accounting Cost Committee"],ans:0,exp:"Blended cost of equity and debt financing."},
+  {q:"Which is a liability?",opts:["Cash","Accounts Receivable","Accounts Payable","Inventory"],ans:2,exp:"Money the firm owes to suppliers."},
+  {q:"Primary purpose of auditing?",opts:["To prepare financial statements","To express an opinion on financial statements","To calculate taxes","To manage investments"],ans:1,exp:"Auditors provide independent assurance."},
+  {q:"Which costing method assigns all manufacturing costs?",opts:["Variable costing","Absorption costing","Marginal costing","Standard costing"],ans:1,exp:"Absorbs both fixed and variable production overheads."},
+  {q:"What does EBIT stand for?",opts:["Earnings Before Interest and Tax","Expenses Before Interest and Tax","Equity Before Investment and Tax","Earnings Before Investment and Tax"],ans:0,exp:"Also called operating profit."},
+  {q:"A bond's coupon rate is:",opts:["The market interest rate","The rate used to calculate interest payments","The inflation rate","The tax rate on bond income"],ans:1,exp:"Fixed rate applied to par value for periodic payments."},
+  {q:"Which market is for newly issued securities?",opts:["Secondary market","Primary market","Money market","Foreign exchange market"],ans:1,exp:"IPOs and new bond issues happen here."},
+  {q:"Working capital equals:",opts:["Total assets minus total liabilities","Current assets minus current liabilities","Fixed assets minus long-term debt","Equity minus retained earnings"],ans:1,exp:"Measures short-term operational liquidity."},
+  {q:"Dividend Discount Model values stock based on:",opts:["Expected future dividends","Historical earnings","Book value","Market sentiment"],ans:0,exp:"Intrinsic value = PV of expected future dividends."},
+  {q:"Example of a fixed cost:",opts:["Raw materials","Direct labour","Rent","Sales commissions"],ans:2,exp:"Does not vary with production volume."},
+  {q:"DuPont analysis is used to:",opts:["Calculate tax","Decompose return on equity","Value inventory","Forecast cash flow"],ans:1,exp:"Breaks ROE into margin, turnover, and leverage."},
+  {q:"Which standard is used in the UK and much of the world?",opts:["GAAP","IFRS","FASB","SEC"],ans:1,exp:"IFRS = International Financial Reporting Standards."},
+  {q:"Payback period measures:",opts:["Time to recover initial investment","Time to reach break-even","Time to repay loans","Time to generate profit"],ans:0,exp:"Simple, but ignores time value of money."},
+  {q:"Which is a non-cash expense?",opts:["Salaries","Depreciation","Rent","Utilities"],ans:1,exp:"Reduces profit but involves no cash outflow."},
+  {q:"What does CAPM stand for?",opts:["Capital Asset Pricing Model","Corporate Asset Performance Model","Cost Accounting Profit Model","Capital Allocation Pricing Method"],ans:0,exp:"Links expected return to systematic risk (beta)."},
+  {q:"Break-even point is where:",opts:["Total revenue equals total costs","Total revenue exceeds total costs","Profit is maximized","Costs are minimized"],ans:0,exp:"No profit, no loss."},
+  {q:"ROE measures profitability relative to:",opts:["Revenue","Shareholders' equity","Total assets","Number of employees"],ans:1,exp:"Net income ÷ average shareholders' equity."},
+  {q:"A trial balance is:",opts:["A list of all ledger accounts and their balances","The final financial statement","A bank reconciliation","A budget forecast"],ans:0,exp:"Used to check arithmetic accuracy before statements."},
+  {q:"NOT a qualitative characteristic:",opts:["Relevance","Faithful representation","Materiality","Physical durability"],ans:3,exp:"The Conceptual Framework specifies relevance and faithful representation as fundamental."},
+  {q:"Cost of capital is:",opts:["Interest rate on loans only","Minimum return required by investors","Tax rate on profits","Dividend payout ratio"],ans:1,exp:"Hurdle rate for investment decisions."},
+  {q:"Which inventory method assumes oldest stock is sold first?",opts:["LIFO","FIFO","Weighted average","Specific identification"],ans:1,exp:"First-In, First-Out."},
+  {q:"Main purpose of the cash flow statement?",opts:["Show profitability","Show cash inflows and outflows","Show assets and liabilities","Show shareholder equity"],ans:1,exp:"Explains change in cash over the period."},
+  {q:"Leverage ratio measures:",opts:["Profitability","Use of debt in financing","Operational efficiency","Market value"],ans:1,exp:"Higher leverage = higher financial risk."},
+  {q:"An annuity is:",opts:["Series of equal cash flows at regular intervals","A type of stock","A government bond","A lump sum payment"],ans:0,exp:"Ordinary annuity = end-of-period payments."},
+  {q:"Which body issues IFRS?",opts:["FASB","IASB","SEC","OECD"],ans:1,exp:"International Accounting Standards Board."},
+  {q:"Acid-test ratio is also called:",opts:["Current ratio","Quick ratio","Debt ratio","Cash ratio"],ans:1,exp:"(Current assets − Inventory) ÷ Current liabilities."},
+  {q:"Goodwill in accounting is:",opts:["Physical assets","Intangible asset from acquisition","Customer satisfaction rating","Cash reserves"],ans:1,exp:"Premium paid over fair value of net assets."},
+  {q:"Characteristic of a public limited company:",opts:["Unlimited liability","Shares traded on stock exchange","No legal personality","Max 50 shareholders"],ans:1,exp:"PLC / Listed company."},
+  {q:"Gross profit formula:",opts:["Revenue − COGS","Revenue − all expenses","Revenue − depreciation","Revenue − taxes"],ans:0,exp:"Before operating expenses are deducted."},
+  {q:"Which appraisal method considers time value of money?",opts:["Payback period","Accounting rate of return","Net Present Value","Simple return"],ans:2,exp:"NPV and IRR both discount cash flows."},
+  {q:"A debenture is:",opts:["Short-term loan","Long-term debt instrument","Equity share","Bank deposit"],ans:1,exp:"Usually unsecured corporate bond."},
+  {q:"What increases the current ratio?",opts:["Paying off accounts payable","Buying inventory on credit","Collecting accounts receivable","Selling inventory for cash at a profit"],ans:3,exp:"Cash rises more than inventory falls (profit effect)."},
+  {q:"Main objective of financial management?",opts:["Maximize shareholder wealth","Minimize costs only","Maximize revenue only","Avoid all risks"],ans:0,exp:"Wealth maximization, not just profit or cost."},
+  {q:"Matching principle requires:",opts:["Consistent methods year-to-year","Expenses matched to related revenues","Conservative estimates","Assumption business continues"],ans:1,exp:"Accrual accounting core concept."},
+  {q:"A rights issue is:",opts:["Issuing shares to the public","Offering existing shareholders new shares","Buying back shares","Converting debt to equity"],ans:1,exp:"Pre-emptive rights to avoid dilution."},
+  {q:"P/E ratio calculation:",opts:["Price per share ÷ EPS","Profit ÷ Equity","Price ÷ Total earnings","Earnings ÷ Price"],ans:0,exp:"Price-to-Earnings ratio."},
+  {q:"Source of long-term finance:",opts:["Bank overdraft","Trade credit","Debentures","Accounts payable"],ans:2,exp:"Overdrafts and trade credit are short-term."},
+  {q:"A budget is:",opts:["A financial statement","A quantitative expression of a plan","A tax document","An audit report"],ans:1,exp:"Forward-looking, not historical."},
+  {q:"NOT a component of cash flow statement:",opts:["Operating activities","Investing activities","Financing activities","Marketing activities"],ans:3,exp:"IAS 7 specifies only three categories."},
+  {q:"'Liquidity' means:",opts:["Ability to generate profit","Ability to convert assets to cash quickly","Ability to borrow","Ability to pay dividends"],ans:1,exp:"Cash is the most liquid asset."},
+  {q:"Depreciation based on usage:",opts:["Straight-line","Reducing balance","Units of production","Sum-of-years digits"],ans:2,exp:"Matches wear and tear to actual output."},
+  {q:"Finance lease vs operating lease:",opts:["Finance lease transfers substantially all risks/rewards","Operating lease is always shorter","Finance lease is off-balance sheet","No difference"],ans:0,exp:"Under IFRS 16, most leases are on-balance sheet, but the economic substance distinction remains conceptually important."}
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let playerName = "";
+let hasAnswered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getToday() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) {
+    alert("Please enter your name to start.");
+    return;
+  }
+  const attempts = JSON.parse(localStorage.getItem('quiz_attempts') || '[]');
+  const alreadyPlayed = attempts.find(a => a.name === name);
+  if (alreadyPlayed) {
+    alert("You have already taken this quiz! View the leaderboard to see your score.");
+    showLeaderboard();
+    return;
+  }
+  playerName = name;
+  currentQuestions = shuffle(QUESTION_BANK).slice(0, 10);
+  currentIndex = 0;
+  score = 0;
+  hasAnswered = false;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('qCounter').textContent = `Question ${currentIndex + 1} of 10`;
+  document.getElementById('progressBar').style.width = `${(currentIndex + 1) * 10}%`;
+  document.getElementById('questionText').textContent = q.q;
+  const box = document.getElementById('optionsBox');
+  box.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<div class="option-letter">${String.fromCharCode(65+i)}</div><div>${opt}</div>`;
+    div.onclick = () => selectOption(i, div);
+    box.appendChild(div);
+  });
+  document.getElementById('explanationBox').classList.remove('show');
+  document.getElementById('nextBtn').style.display = 'none';
+  hasAnswered = false;
+}
+
+function selectOption(idx, el) {
+  if (hasAnswered) return;
+  hasAnswered = true;
+  const q = currentQuestions[currentIndex];
+  const options = document.querySelectorAll('.option');
+  options.forEach((opt, i) => {
+    opt.style.pointerEvents = 'none';
+    if (i === q.ans) opt.classList.add('correct');
+    else if (i === idx && i !== q.ans) opt.classList.add('wrong');
+  });
+  if (idx === q.ans) score++;
+  document.getElementById('explanationBox').textContent = q.exp;
+  document.getElementById('explanationBox').classList.add('show');
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < 10) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  const today = getToday();
+  const attempts = JSON.parse(localStorage.getItem('quiz_attempts') || '[]');
+  attempts.push({
+    name: playerName,
+    score: score,
+    date: today,
+    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+  });
+  localStorage.setItem('quiz_attempts', JSON.stringify(attempts));
+  showScreen('screen-result');
+  document.getElementById('resultCircle').style.setProperty('--score', score);
+  document.getElementById('resultScore').textContent = `${score}/10`;
+  let msg = "";
+  if (score >= 8) msg = "Excellent! Strong foundation in basic finance.";
+  else if (score >= 5) msg = "Good effort. Review the concepts and try again tomorrow.";
+  else msg = "Keep studying! Focus on the core concepts and retake the quiz.";
+  document.getElementById('resultMessage').textContent = msg;
+}
+
+function showLeaderboard() {
+  const attempts = JSON.parse(localStorage.getItem('quiz_attempts') || '[]');
+  document.getElementById('lbDate').textContent = `${attempts.length} player${attempts.length !== 1 ? 's' : ''} have taken the quiz`;
+  attempts.sort((a, b) => b.score - a.score || a.time.localeCompare(b.time));
+  const box = document.getElementById('leaderboardBox');
+  box.innerHTML = '';
+  if (attempts.length === 0) {
+    box.innerHTML = '<div class="no-scores">No scores yet. Be the first to play!</div>';
+  } else {
+    attempts.forEach((entry, i) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row';
+      let rankClass = '';
+      if (i === 0) rankClass = 'gold';
+      else if (i === 1) rankClass = 'silver';
+      else if (i === 2) rankClass = 'bronze';
+      row.innerHTML = `
+        <div class="lb-rank ${rankClass}">#${i + 1}</div>
+        <div class="lb-name">${entry.name}</div>
+        <div class="lb-score">${entry.score}/10</div>
+        <div class="lb-time">${entry.date}</div>
+      `;
+      box.appendChild(row);
+    });
+  }
+  showScreen('screen-leaderboard');
+}
+
+function goHome() {
+  document.getElementById('playerName').value = '';
+  showScreen('screen-login');
+}
+</script>
+</body>
+</html>
